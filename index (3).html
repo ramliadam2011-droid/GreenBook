@@ -1,0 +1,940 @@
+<title>Troc Livres</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Concept: un cahier d'école sur fond bleu encre, les points sont surlignés au fluo jaune. */
+:root{
+  --bg:#F1F3FA; --surface:#FFFFFF; --fg:#141A3B; --muted:#5A6189; --line:#D8DCEE;
+  --accent:#4837CC; --accent-fg:#FFFFFF; --accent-soft:#E7E4FB;
+  --hl:#FFE25A; --hl-fg:#2E2500;
+  --good:#17744A; --good-soft:#DDF3E7; --warn:#9A5400; --warn-soft:#FFEBCF; --bad:#B3261E; --bad-soft:#FBE1DE;
+  --shadow:0 1px 2px rgba(20,26,59,.06),0 6px 20px rgba(20,26,59,.06);
+  --display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --body:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0C0F24; --surface:#161A38; --fg:#ECEEFB; --muted:#9BA2CB; --line:#292E58;
+  --accent:#9B8FFF; --accent-fg:#0C0F24; --accent-soft:#25234F;
+  --hl:#FFD93D; --hl-fg:#2A2000;
+  --good:#5FD39B; --good-soft:#143428; --warn:#FFB45E; --warn-soft:#3A2A10; --bad:#FF8F86; --bad-soft:#40181A;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C0F24; --surface:#161A38; --fg:#ECEEFB; --muted:#9BA2CB; --line:#292E58;
+  --accent:#9B8FFF; --accent-fg:#0C0F24; --accent-soft:#25234F;
+  --hl:#FFD93D; --hl-fg:#2A2000;
+  --good:#5FD39B; --good-soft:#143428; --warn:#FFB45E; --warn-soft:#3A2A10; --bad:#FF8F86; --bad-soft:#40181A;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  color-scheme:dark}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--fg);font:400 15px/1.5 var(--body);
+  padding-block:0 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:16px;font-weight:600}
+p{margin:0}
+.app{max-width:1040px;margin:0 auto}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.label{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono)}
+
+/* en-tête */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 10px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand b{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em}
+.brand span{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+.bal{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 8px 6px 14px;cursor:pointer}
+.bal strong{font-family:var(--mono);font-size:15px}
+.bal .u{font-size:12px;color:var(--muted)}
+.bal i{font-style:normal;background:var(--hl);color:var(--hl-fg);border-radius:999px;font-size:12px;font-weight:700;padding:2px 9px}
+
+/* navigation */
+.nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow-x:auto}
+.nav button{position:relative;background:none;border:0;padding:12px 14px;cursor:pointer;color:var(--muted);font-weight:600;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1px}
+.nav button[aria-current="page"]{color:var(--fg);border-bottom-color:var(--accent)}
+.nav .dot{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:var(--accent-fg);font-size:11px;line-height:18px;text-align:center;margin-left:6px;padding:0 5px}
+@media (max-width:700px){
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;background:var(--surface);border-top:1px solid var(--line);border-bottom:0;justify-content:space-around;gap:0;
+    padding:0 max(4px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-right,0px))}
+  .nav button{flex:1;padding:12px 4px 10px;font-size:13px;border-bottom:0;margin:0;border-top:3px solid transparent}
+  .nav button[aria-current="page"]{border-top-color:var(--accent)}
+}
+
+/* boutons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--accent);color:var(--accent-fg);min-height:42px;text-align:center}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.btn.ghost:hover{background:var(--accent-soft)}
+.btn.warn{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:6px 12px;min-height:34px;font-size:14px}
+.btn.block{width:100%}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1;min-width:0}
+.stack{display:flex;flex-direction:column;gap:14px}
+
+/* formulaires */
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label,.field>.label{font-weight:600;font-size:14px}
+.in{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;min-height:42px}
+textarea.in{min-height:76px;resize:vertical}
+.in:focus{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:560px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{flex:1;min-width:130px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;cursor:pointer;display:flex;gap:8px;align-items:center;font-weight:600}
+.seg input{accent-color:var(--accent)}
+.seg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.check input{margin-top:4px;accent-color:var(--accent);width:18px;height:18px}
+
+/* catalogue */
+.tools{display:grid;grid-template-columns:minmax(0,1fr) 170px 150px;gap:10px;margin-bottom:18px}
+@media (max-width:640px){.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools .in:first-child{grid-column:1/-1}}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.book{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column;box-shadow:var(--shadow);min-width:0}
+.book:hover{border-color:var(--accent)}
+.book .meta{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.book h3{font-size:16px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cover{position:relative;aspect-ratio:4/3;background:hsl(var(--h,240) 42% 36%);color:#fff;display:flex;align-items:flex-end;padding:14px 14px 14px 26px;overflow:hidden}
+.cover::before{content:"";position:absolute;left:12px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.35)}
+.cover b{font-family:var(--display);font-weight:800;font-size:19px;line-height:1.1;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;position:relative}
+.cover small{position:absolute;right:12px;top:10px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover.big{aspect-ratio:16/10;border-radius:12px}
+.pt{display:inline-flex;align-items:baseline;gap:4px;background:var(--hl);color:var(--hl-fg);border-radius:6px;padding:1px 8px;font-family:var(--mono);font-weight:700;font-size:14px;white-space:nowrap}
+.pt small{font-size:11px;font-weight:500}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--muted);background:var(--surface)}
+.tag.hot{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.tag.ok{border-color:var(--good);color:var(--good);background:var(--good-soft)}
+.tag.me{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:34px 20px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+
+/* listes */
+.sect{display:flex;flex-direction:column;gap:12px;margin-bottom:30px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.item .head{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.state{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--accent-soft);color:var(--accent)}
+.state.good{background:var(--good-soft);color:var(--good)}
+.state.warn{background:var(--warn-soft);color:var(--warn)}
+.state.bad{background:var(--bad-soft);color:var(--bad)}
+.note{border-radius:10px;padding:10px 12px;background:var(--accent-soft);font-size:14px}
+.note.warn{background:var(--warn-soft)}
+.note.bad{background:var(--bad-soft)}
+.code{font-family:var(--mono);font-weight:700;font-size:30px;letter-spacing:.35em;padding:8px 14px 8px 20px;border:2px solid var(--fg);border-radius:10px;display:inline-block;background:var(--surface)}
+.hist{display:flex;flex-direction:column}
+.hist .li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);align-items:center}
+.hist .li:last-child{border-bottom:0}
+.amt{font-family:var(--mono);font-weight:700;white-space:nowrap}
+.amt.plus{color:var(--good)} .amt.minus{color:var(--bad)} .amt.wait{color:var(--muted)}
+.wallet{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-bottom:26px}
+@media (max-width:640px){.wallet{grid-template-columns:minmax(0,1fr)}}
+.big{background:var(--accent);color:var(--accent-fg);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:6px}
+.big .v{font-family:var(--mono);font-weight:700;font-size:46px;line-height:1.05;letter-spacing:-.02em}
+.big .label{color:inherit;opacity:.8}
+.packs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pack{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.pack:hover{border-color:var(--accent)}
+.pack[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.pack b{font-family:var(--mono);font-size:20px}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.table th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.scroll{overflow-x:auto}
+
+/* feuille modale */
+.veil{position:fixed;inset:0;background:rgba(10,12,30,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.panel{background:var(--bg);width:100%;max-width:600px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px max(18px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow)}
+@media (min-width:700px){.veil{align-items:center}.panel{border-radius:18px;padding:24px}}
+.panel .x{align-self:flex-end;margin:-6px -6px -10px 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:80;max-width:90vw;box-shadow:var(--shadow)}
+@media (min-width:701px){.toast{bottom:28px}}
+.hero{display:flex;flex-direction:column;gap:14px;max-width:560px;padding:28px 0}
+.photo-prev{max-width:180px;border-radius:10px;border:1px solid var(--line)}
+@media (prefers-reduced-motion:no-preference){.panel{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}}
+</style>
+
+<div class="app" id="app">
+  <div class="top">
+    <div class="brand"><b>Troc Livres</b><span id="school"></span></div>
+    <button class="bal" id="bal" data-act="go" data-arg="portefeuille" hidden aria-label="Mon portefeuille de points"></button>
+  </div>
+  <nav class="nav" id="nav" aria-label="Navigation" hidden></nav>
+  <main id="view"><p class="muted">Chargement…</p></main>
+</div>
+<div id="sheet"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Réglages du projet Supabase intégrés (valeurs publiques). Plus besoin de config.js. */
+window.TROC_CONFIG = {
+  url: "https://rxckxndlprhudcphfzbd.supabase.co",
+  anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ4Y2t4bmRscHJodWRjcGhmemJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyNDc1NzcsImV4cCI6MjEwNzgyMzU3N30.e_Kk3i8u-FGoiJot6V2WkvGisLy3PfS5uwgcwvqhM6s"
+};
+</script>
+<script>
+window.__troc=function(){
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- constantes ---------- */
+const PACKS = [{pts:100,dh:50},{pts:200,dh:95},{pts:500,dh:225},{pts:1000,dh:425}];
+const WELCOME = 30;
+const HOLD_MS = 48 * 3600e3;    // délai avant que les points partent seuls chez le vendeur
+const STALE_MS = 24 * 3600e3;   // délai avant que l'acheteur puisse annuler si le livre n'est pas déposé
+const AUCTION_AT = 3;           // nombre d'offres à partir duquel l'achat direct se ferme
+const SUBJECTS = ['Mathématiques','Physique-Chimie','SVT','Français','Arabe','Anglais','Histoire-Géo','Philosophie','Informatique','Roman','Autre'];
+const LEVELS = ['Collège','Tronc commun','1ère année Bac','2ème année Bac','Tous niveaux'];
+const CONDS = ['Neuf','Bon état','Usé'];
+
+/* ---------- état ---------- */
+const S = { sb:null, configured:false, booted:false, loadError:'', uid:null, admin:false, mode:'loading', tab:'catalogue',
+  profiles:{}, books:{}, orders:{}, offers:{}, ledger:{}, topups:{}, config:{}, loaded:{}, sheet:null, filters:{q:'',subject:'',sort:'new'} };
+let VIEW = null, raf = 0;
+
+/* ---------- aides ---------- */
+const nf = n => Number(n).toLocaleString('fr-FR');
+const ptHtml = n => `<span class="pt num">${nf(n)}<small>pt</small></span>`;
+const fmtDT = ts => ts ? new Date(ts).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+const me = () => S.profiles[S.uid];
+const nameOf = uid => (S.profiles[uid] && S.profiles[uid].name) || 'Élève';
+const byNew = (a,b) => (b.ts||0) - (a.ts||0);
+const vals = o => Object.values(o);
+function toast(msg){ const t=$('#toast'); t.innerHTML=`<div class="toast">${esc(msg)}</div>`; clearTimeout(toast.t); toast.t=setTimeout(()=>{t.innerHTML=''},3400); }
+async function run(fn, ok){ try{ await fn(); if(window.reload) await reload(); if(ok) toast(ok); return true; }catch(e){ console.error(e); toast(errMsg(e)); return false; } }
+
+/* ---------- calculs de points ---------- */
+function effOrder(o){ return (o.status==='ready' && o.readyAt && Date.now()-o.readyAt>HOLD_MS) ? 'collected' : o.status; }
+function entryStatus(e){
+  if(e.status!=='pending') return e.status;
+  const o = S.orders[e.ref];
+  return (o && effOrder(o)==='collected') ? 'settled' : 'pending';
+}
+function balance(uid){ let b=0; for(const e of vals(S.ledger)) if(e.uid===uid && entryStatus(e)==='settled') b+=e.amt; return b; }
+function pendingIn(uid){ let b=0; for(const e of vals(S.ledger)) if(e.uid===uid && entryStatus(e)==='pending') b+=e.amt; return b; }
+const liveOffer = o => o.status==='open' || o.status==='countered';
+function lockedFor(uid){ let b=0; for(const o of vals(S.offers)) if(o.bidderId===uid && liveOffer(o)) b+=o.locked||0; return b; }
+const offersOn = id => vals(S.offers).filter(o=>o.bookId===id && liveOffer(o));
+function bookState(b){
+  if(b.status==='reserved'){ const o=S.orders[b.orderId]; if(o && effOrder(o)==='collected') return 'sold'; }
+  return b.status;
+}
+function sellerLabel(b){
+  const n = nameOf(b.sellerId);
+  if(!b.anon) return n;
+  if(b.sellerId===S.uid) return n+' (anonyme pour les autres)';
+  return S.admin ? n+' (anonyme)' : 'Vendeur anonyme';
+}
+function hue(str){ let h=0; for(const c of String(str||'')) h=(h*31+c.charCodeAt(0))%360; return h; }
+function coverHtml(b, big){
+  const photo = b.photo ? `<img src="${esc(b.photo)}" alt="" loading="lazy" onerror="this.remove()">` : '';
+  return `<div class="cover${big?' big':''}" style="--h:${hue(b.subject||b.title)}"><small>${esc(b.subject||'')}</small><b>${esc(b.title)}</b>${photo}</div>`;
+}
+
+/* ---------- ce qui attend une action ---------- */
+function todo(){
+  let a = 0, ad = 0;
+  for(const o of vals(S.orders)){
+    const st = effOrder(o);
+    if(o.sellerId===S.uid && (st==='awaiting' || st==='disputed')) a++;
+    if(o.buyerId===S.uid && st==='ready') a++;
+  }
+  for(const f of vals(S.offers)){
+    if(f.status==='open' && f.sellerId===S.uid) a++;
+    if(f.status==='countered' && f.bidderId===S.uid) a++;
+  }
+  if(S.admin){
+    ad += vals(S.topups).filter(t=>t.status==='pending').length;
+    ad += vals(S.orders).filter(o=>o.status==='disputed').length;
+  }
+  return { a, ad };
+}
+
+/* ---------- feuille modale ---------- */
+function openSheet(s){ S.sheet = s; paintSheet(true); }
+function closeSheet(){ S.sheet = null; $('#sheet').innerHTML=''; }
+function paintSheet(force){
+  const el = $('#sheet');
+  if(!S.sheet){ if(el.innerHTML) el.innerHTML=''; return; }
+  const a = document.activeElement;
+  if(!force){
+    if(!S.sheet.live) return;
+    if(el.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  }
+  const old = el.querySelector('.panel'); const top = old ? old.scrollTop : 0;
+  el.innerHTML = `<div class="veil" data-act="veil"><div class="panel" role="dialog" aria-modal="true" aria-label="${esc(S.sheet.label||'Fenêtre')}"><button class="btn ghost sm x" data-act="close">Fermer</button>${S.sheet.html()}</div></div>`;
+  const p = el.querySelector('.panel'); if(p && !force) p.scrollTop = top;
+  if(S.sheet.after) S.sheet.after(el);
+}
+
+/* ---------- navigation ---------- */
+const TABS = [['catalogue','Catalogue'],['deposer','Déposer'],['activite','Activité'],['portefeuille','Points'],['admin','Admin']];
+function renderChrome(){
+  const sc = $('#school'); sc.textContent = (S.config && S.config.name) || '';
+  const bal = $('#bal'), nav = $('#nav');
+  if(S.mode!=='app'){ bal.hidden = true; nav.hidden = true; return; }
+  const b = balance(S.uid), p = pendingIn(S.uid);
+  bal.hidden = false;
+  bal.innerHTML = `<span class="u">Solde</span><strong class="num">${nf(b)}</strong><i>pt</i>`;
+  const t = todo();
+  nav.hidden = false;
+  nav.innerHTML = TABS.filter(([k])=>k!=='admin'||S.admin).map(([k,l])=>{
+    const n = k==='activite'?t.a:k==='admin'?t.ad:0;
+    return `<button data-act="go" data-arg="${k}"${S.tab===k?' aria-current="page"':''}>${l}${n?`<span class="dot">${n}</span>`:''}</button>`;
+  }).join('');
+}
+function computeMode(){
+  if(!S.configured) return 'setup';
+  if(!S.booted) return 'loading';
+  if(!S.uid) return 'login';
+  if(S.loadError && !S.loaded.all) return 'error';
+  if(!S.loaded.all) return 'loading';
+  return me() ? 'app' : 'onboard';
+}
+function show(tab){
+  if(tab==='admin' && !S.admin) tab='catalogue';
+  if(!VIEWS[tab]) tab='catalogue';
+  S.tab = tab;
+  try{ history.replaceState(null,'','#'+tab); }catch(e){}
+  VIEW = VIEWS[tab];
+  const v = $('#view'); v.innerHTML=''; VIEW.mount(v); if(VIEW.update) VIEW.update();
+  renderChrome();
+  window.scrollTo(0,0);
+}
+function renderAll(){
+  const m = computeMode();
+  if(m!==S.mode){
+    S.mode = m;
+    const v = $('#view');
+    if(m==='app'){ const h=(location.hash||'').slice(1); show(VIEWS[h]?h:'catalogue'); }
+    else { VIEW=null; v.innerHTML=''; MODES[m](v); renderChrome(); }
+    paintSheet(false);
+    return;
+  }
+  renderChrome();
+  if(S.mode==='app' && VIEW && VIEW.update) VIEW.update();
+  paintSheet(false);
+}
+function schedule(){ if(raf) return; raf = requestAnimationFrame(()=>{ raf=0; renderAll(); }); }
+
+/* ---------- événements ---------- */
+const ACT = {}, FORM = {}, MODES = {}, VIEWS = {};
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-act]'); if(!el) return;
+  const act = el.dataset.act;
+  if(act==='veil'){ if(e.target===el) closeSheet(); return; }
+  const f = ACT[act]; if(f){ e.preventDefault(); f(el, e); }
+});
+document.addEventListener('submit', e=>{
+  const f = FORM[e.target.dataset.form]; if(f){ e.preventDefault(); f(e.target); }
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && S.sheet) closeSheet(); });
+ACT.close = closeSheet;
+ACT.go = el => { closeSheet(); show(el.dataset.arg); };
+
+
+/* =====================  ÉCRANS D'ENTRÉE  ===================== */
+MODES.loading = v => { v.innerHTML = '<p class="muted">Chargement…</p>'; };
+MODES.setup = v => {
+  v.innerHTML = `<div class="hero"><span class="label">Installation</span><h1>La connexion à la base n’est pas prête</h1>
+    <div class="note warn"><b>Ce qui bloque :</b> ${esc(S.setupProblem||'configuration manquante')}</div>
+    <p class="small muted">Après correction, enregistre le fichier et recharge cette page. Pour essayer le site sans rien installer, ouvre <b>demo.html</b>.</p></div>`;
+};
+MODES.error = v => {
+  v.innerHTML = `<div class="hero"><h1>Connexion impossible</h1><p class="muted">${esc(S.loadError)}</p>
+    <p class="small muted">Vérifie que le fichier schema.sql a bien été exécuté dans Supabase, puis réessaie.</p>
+    <div class="row"><button class="btn" data-act="retryLoad">Réessayer</button><button class="btn ghost" data-act="logout">Se déconnecter</button></div></div>`;
+};
+MODES.login = v => {
+  v.innerHTML = `<div class="hero">
+    <span class="label">${esc((S.config && S.config.name) || 'Entre élèves')}</span>
+    <h1>Donne une seconde vie à tes livres</h1>
+    <p class="muted">Dépose un livre dont tu n'as plus besoin, gagne des points, et utilise-les pour prendre ceux des autres.</p>
+    <form class="stack" data-form="login" id="lg">
+      <div class="field"><label for="lg-email">Email</label><input class="in" id="lg-email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="lg-pass">Mot de passe</label><input class="in" id="lg-pass" type="password" autocomplete="current-password" minlength="6" required><span class="small muted">6 caractères minimum.</span></div>
+      <div class="row"><button class="btn" type="submit">Se connecter</button><button class="btn ghost" type="button" data-act="signup">Créer mon compte</button></div>
+    </form></div>`;
+};
+MODES.onboard = v => {
+  const needCode = !!(S.config && S.config.requiresCode);
+  v.innerHTML = `<div class="hero">
+    <span class="label">Bienvenue</span>
+    <h1>Crée ton profil</h1>
+    <p class="muted">Tu reçois ${ptHtml(WELCOME)} dès que ton profil est créé.</p>
+    <form class="stack" data-form="onboard">
+      <div class="grid2">
+        <div class="field"><label for="ob-name">Prénom et initiale du nom</label><input class="in" id="ob-name" maxlength="40" placeholder="Ex. Sara B." required autocomplete="off"></div>
+        <div class="field"><label for="ob-klass">Classe</label><input class="in" id="ob-klass" maxlength="20" placeholder="Ex. TC Sciences 2" required autocomplete="off"></div>
+      </div>
+      ${needCode?`<div class="field"><label for="ob-code">Code de l'école</label><input class="in" id="ob-code" maxlength="40" placeholder="Donné par l'administration" required autocomplete="off"><span class="small muted">Un compte par élève, avec le code distribué par l'école.</span></div>`:''}
+      <div class="row"><button class="btn" type="submit">Créer mon profil</button><button class="btn ghost" type="button" data-act="logout">Changer de compte</button></div>
+    </form></div>`;
+};
+
+
+/* =====================  CATALOGUE  ===================== */
+VIEWS.catalogue = {
+  mount(v){
+    v.innerHTML = `<div class="tools">
+      <input class="in" id="ct-q" type="search" placeholder="Chercher un titre, un auteur…" aria-label="Recherche">
+      <select class="in" id="ct-subject" aria-label="Matière"><option value="">Toutes les matières</option>${SUBJECTS.map(s=>`<option>${esc(s)}</option>`).join('')}</select>
+      <select class="in" id="ct-sort" aria-label="Tri"><option value="new">Les plus récents</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option></select>
+    </div><div id="ct-grid"></div>`;
+    const f = S.filters;
+    $('#ct-q').value = f.q; $('#ct-subject').value = f.subject; $('#ct-sort').value = f.sort;
+    const upd = () => { f.q=$('#ct-q').value; f.subject=$('#ct-subject').value; f.sort=$('#ct-sort').value; this.update(); };
+    ['input','change'].forEach(ev=>v.addEventListener(ev, e=>{ if(e.target.closest('.tools')) upd(); }));
+  },
+  update(){
+    const g = $('#ct-grid'); if(!g) return;
+    const f = S.filters, q = f.q.trim().toLowerCase();
+    let list = vals(S.books).filter(b=>bookState(b)==='available');
+    if(f.subject) list = list.filter(b=>b.subject===f.subject);
+    if(q) list = list.filter(b=>(b.title+' '+(b.author||'')).toLowerCase().includes(q));
+    list.sort(f.sort==='asc'?(a,b)=>a.price-b.price:f.sort==='desc'?(a,b)=>b.price-a.price:byNew);
+    if(!list.length){
+      const any = vals(S.books).some(b=>bookState(b)==='available');
+      g.innerHTML = `<div class="empty"><h3>${any?'Aucun livre ne correspond':'Aucun livre pour l’instant'}</h3><p class="muted">${any?'Essaie une autre recherche ou une autre matière.':'Sois le premier à déposer un livre. Les points arrivent dès qu’il est pris.'}</p><button class="btn" data-act="go" data-arg="deposer">Déposer un livre</button></div>`;
+      return;
+    }
+    g.innerHTML = `<div class="books">${list.map(b=>{
+      const n = b.offerCount||0, mine = b.sellerId===S.uid;
+      return `<button class="book" data-act="book" data-id="${esc(b.id)}" aria-label="${esc(b.title)}">${coverHtml(b)}
+        <div class="meta"><h3>${esc(b.title)}</h3>${b.author?`<span class="small muted">${esc(b.author)}</span>`:''}
+        <div class="tags"><span class="tag">${esc(b.level||'')}</span><span class="tag">${esc(b.cond||'')}</span>${mine?'<span class="tag me">Ton livre</span>':''}${n>=AUCTION_AT?'<span class="tag hot">Enchères</span>':n?`<span class="tag hot">${n} offre${n>1?'s':''}</span>`:''}</div>
+        <div class="row" style="justify-content:space-between">${ptHtml(b.price)}<span class="small muted">${b.mode==='drawer'?'Tiroir':'Point relais'}</span></div></div></button>`;
+    }).join('')}</div>`;
+  }
+};
+ACT.book = el => openBook(el.dataset.id);
+
+/* ---------- fiche d'un livre ---------- */
+function openBook(id){
+  const sh = { live:true, label:'Fiche du livre', html:()=>bookSheetHtml(id) };
+  openSheet(sh);
+}
+function offerRowHtml(o, who){
+  const b = S.books[o.bookId];
+  if(who==='seller'){
+    const counter = o.status==='countered';
+    return `<div class="item"><div class="head"><div><b>${esc(nameOf(o.bidderId))}</b> <span class="muted">propose</span> ${ptHtml(o.amount)}${o.title?` <span class="muted small">pour ${esc(o.title)}</span>`:''}</div>
+      <span class="state ${counter?'warn':''}">${counter?'Contre-offre '+nf(o.counter)+' pt envoyée':'À traiter'}</span></div>
+      <div class="row">${counter?'':`<button class="btn sm" data-act="acceptOffer" data-id="${esc(o.id)}">Accepter</button><button class="btn sm ghost" data-act="counterForm" data-id="${esc(o.id)}">Contre-proposer</button>`}<button class="btn sm ghost" data-act="rejectOffer" data-id="${esc(o.id)}">Refuser</button></div></div>`;
+  }
+  const counter = o.status==='countered';
+  return `<div class="item"><div class="head"><div>Ton offre ${ptHtml(o.amount)}${o.title?` <span class="muted small">pour ${esc(o.title)}</span>`:''}</div>
+    <span class="state ${counter?'warn':''}">${counter?'Contre-offre : '+nf(o.counter)+' pt':'En attente du vendeur'}</span></div>
+    ${counter?`<p class="small muted">Le vendeur te propose ${nf(o.counter)} pt. ${o.counter>o.locked?'Il faudra bloquer '+nf(o.counter-o.locked)+' pt de plus.':'La différence te sera rendue.'}</p>`:`<p class="small muted">${nf(o.locked)} pt sont bloqués le temps de la réponse.</p>`}
+    <div class="row">${counter?`<button class="btn sm" data-act="acceptCounter" data-id="${esc(o.id)}">Accepter ${nf(o.counter)} pt</button>`:''}<button class="btn sm ghost" data-act="withdrawOffer" data-id="${esc(o.id)}">${counter?'Refuser':'Retirer mon offre'}</button></div></div>`;
+}
+function bookSheetHtml(id){
+  const b = S.books[id];
+  if(!b) return '<h2>Livre introuvable</h2><p class="muted">Il a peut-être été retiré.</p>';
+  const st = bookState(b), mine = b.sellerId===S.uid;
+  const offers = offersOn(id).sort((a,c)=>c.amount-a.amount);
+  const myOffer = offers.find(o=>o.bidderId===S.uid);
+  const auction = (b.offerCount||0)>=AUCTION_AT;
+  const bal = balance(S.uid);
+  let actions = '';
+  if(st!=='available'){
+    actions = `<div class="note">${st==='sold'?'Ce livre a trouvé preneur.':st==='reserved'?'Ce livre est déjà réservé par quelqu’un.':'Ce livre n’est plus en vente.'}</div>`;
+  } else if(mine){
+    actions = `<div class="stack"><h3>Offres reçues</h3>${offers.length?offers.map(o=>offerRowHtml(o,'seller')).join(''):'<p class="muted">Aucune offre pour l’instant. Un élève peut acheter directement au prix demandé.</p>'}
+      <button class="btn ghost warn" data-act="withdrawBook" data-id="${esc(id)}">Retirer ce livre de la vente</button></div>`;
+  } else {
+    const short = b.price>bal;
+    actions = `<div class="stack">
+      ${myOffer?offerRowHtml(myOffer,'bidder'):''}
+      ${auction?`<div class="note warn"><b>Forte demande.</b> ${b.offerCount} élèves ont fait une offre. L’achat direct est fermé, le vendeur choisit.</div>`:''}
+      ${!auction && !myOffer?`<button class="btn block" data-act="buyNow" data-id="${esc(id)}"${short?' disabled':''}>Prendre ce livre pour ${nf(b.price)} pt</button>`:''}
+      ${short && !auction && !myOffer?`<p class="small muted">Il te manque ${nf(b.price-bal)} pt. <a href="#portefeuille" data-act="go" data-arg="portefeuille" style="color:var(--accent);font-weight:600">Acheter des points</a></p>`:''}
+      ${!myOffer?`<button class="btn ghost block" data-act="offerForm" data-id="${esc(id)}">Faire une offre</button>`:''}
+    </div>`;
+  }
+  return `${coverHtml(b,true)}
+    <div class="stack" style="gap:8px"><h2>${esc(b.title)}</h2>${b.author?`<p class="muted">${esc(b.author)}</p>`:''}
+    <div class="tags"><span class="tag">${esc(b.subject||'')}</span><span class="tag">${esc(b.level||'')}</span><span class="tag">${esc(b.cond||'')}</span></div></div>
+    <div class="row" style="justify-content:space-between">${ptHtml(b.price)}<span class="small muted">${esc(sellerLabel(b))}</span></div>
+    ${b.note?`<p>${esc(b.note)}</p>`:''}
+    <p class="small muted">${b.mode==='drawer'?'Retrait dans un tiroir à code de l’école. Le code s’affiche après l’achat.':'Retrait à un point relais de l’école. Le lieu s’affiche après l’achat.'}</p>
+    ${actions}`;
+}
+
+/* ---------- formulaires d'offre ---------- */
+function openOfferForm(id){
+  const b = S.books[id]; if(!b) return;
+  openSheet({ live:false, label:'Faire une offre', html:()=>`<h2>Faire une offre</h2><p class="muted">${esc(b.title)} · prix demandé ${ptHtml(b.price)}</p>
+    <form class="stack" data-form="offer" data-id="${esc(id)}">
+      <div class="field"><label for="of-amt">Ton offre, en points</label><input class="in mono" id="of-amt" type="number" inputmode="numeric" min="1" step="1" value="${b.price}" required></div>
+      <p class="small muted">Disponible : ${nf(balance(S.uid))} pt. Les points de ton offre sont bloqués jusqu’à la réponse du vendeur, puis rendus s’il refuse.</p>
+      <button class="btn" type="submit">Envoyer l’offre</button></form>` });
+}
+function openCounterForm(id){
+  const o = S.offers[id]; if(!o) return;
+  const b = S.books[o.bookId];
+  openSheet({ live:false, label:'Contre-proposition', html:()=>`<h2>Contre-proposer</h2><p class="muted">${esc(nameOf(o.bidderId))} offre ${ptHtml(o.amount)}${b?' pour '+esc(b.title):''}</p>
+    <form class="stack" data-form="counter" data-id="${esc(id)}">
+      <div class="field"><label for="co-amt">Ton prix, en points</label><input class="in mono" id="co-amt" type="number" inputmode="numeric" min="1" step="1" value="${b?b.price:o.amount}" required></div>
+      <button class="btn" type="submit">Envoyer la contre-offre</button></form>` });
+}
+ACT.offerForm = el => openOfferForm(el.dataset.id);
+ACT.counterForm = el => openCounterForm(el.dataset.id);
+
+
+/* =====================  ACTIVITÉ  ===================== */
+const ORDER_STATE = { awaiting:['Dépôt en attente','warn'], ready:['Prêt à retirer',''], collected:['Terminé','good'], disputed:['Litige','bad'], refunded:['Remboursé',''] };
+function spotHtml(o){
+  if(o.mode==='drawer') return `Tiroir <b>${esc(o.spot||'')}</b>`;
+  return `Point relais : <b>${esc(o.spot||'')}</b>`;
+}
+function orderCardHtml(o, role){
+  const b = S.books[o.bookId] || { title:o.title||'Livre', sellerId:o.sellerId, anon:o.anon };
+  const st = effOrder(o), [lab, cls] = ORDER_STATE[st] || [st,''];
+  let body = '';
+  if(role==='buyer'){
+    if(st==='awaiting'){
+      body = `<p class="small muted">Ton achat est enregistré et tes ${nf(o.price)} pt sont réservés. Le vendeur doit déposer le livre, le lieu s’affichera ici.</p>
+        ${Date.now()-o.ts>STALE_MS?`<button class="btn sm ghost" data-act="cancelOrder" data-id="${esc(o.id)}">Annuler et récupérer mes points</button>`:''}`;
+    } else if(st==='ready'){
+      body = `<div class="note"><p>${spotHtml(o)}</p>${o.mode==='drawer'&&o.code?`<p style="margin-top:10px" class="small">Code du tiroir</p><span class="code">${esc(o.code)}</span>`:''}${b.note&&o.mode==='relay'?`<p class="small muted" style="margin-top:8px">${esc(b.note)}</p>`:''}</div>
+        <div class="row"><button class="btn sm" data-act="collected" data-id="${esc(o.id)}">Je l’ai récupéré</button><button class="btn sm ghost" data-act="missing" data-id="${esc(o.id)}">Livre introuvable</button></div>
+        <p class="small muted">Sans réponse de ta part, les points passent au vendeur le ${fmtDT(o.readyAt+HOLD_MS)}.</p>`;
+    } else if(st==='disputed'){
+      body = `<div class="note bad">Tu as signalé que le livre est introuvable. Le vendeur ou l’administrateur peut te rembourser.</div>`;
+    } else if(st==='collected'){ body = `<p class="small muted">Livre récupéré. ${nf(o.price)} pt dépensés.</p>`; }
+    else if(st==='refunded'){ body = `<p class="small muted">Tes ${nf(o.price)} pt t’ont été rendus.</p>`; }
+    return `<div class="item"><div class="head"><div><h3>${esc(b.title)}</h3><span class="small muted">${esc((b.sellerId||b.anon)?sellerLabel(b):'')} · ${ptHtml(o.price)}</span></div><span class="state ${cls}">${lab}</span></div>${body}</div>`;
+  }
+  if(st==='awaiting'){
+    body = `<div class="note warn"><p>${o.mode==='drawer'?`Dépose le livre dans le tiroir <b>${esc(o.spot||'')}</b> et règle le code sur`:`Dépose le livre au point relais : <b>${esc(o.spot||'')}</b>`}</p>${o.mode==='drawer'&&o.code?`<p style="margin-top:10px"><span class="code">${esc(o.code)}</span></p>`:''}</div>
+      <div class="row"><button class="btn sm" data-act="deposited" data-id="${esc(o.id)}">J’ai déposé le livre</button><button class="btn sm ghost" data-act="refund" data-id="${esc(o.id)}">Annuler la vente</button></div>`;
+  } else if(st==='ready'){
+    body = `<p class="small muted">Livre déposé. ${ptHtml(o.price)} en attente, libérés à la récupération ou le ${fmtDT(o.readyAt+HOLD_MS)}.</p>`;
+  } else if(st==='disputed'){
+    body = `<div class="note bad">${esc(nameOf(o.buyerId))} ne trouve pas le livre. Vérifie le lieu de dépôt.</div><button class="btn sm ghost" data-act="refund" data-id="${esc(o.id)}">Rembourser l’acheteur</button>`;
+  } else if(st==='collected'){ body = `<p class="small muted">Vente terminée, ${nf(o.price)} pt reçus.</p>`; }
+  else if(st==='refunded'){ body = `<p class="small muted">Vente annulée, l’acheteur a été remboursé.</p>`; }
+  return `<div class="item"><div class="head"><div><h3>${esc(b.title)}</h3><span class="small muted">Acheteur : ${esc(nameOf(o.buyerId))} · ${ptHtml(o.price)}</span></div><span class="state ${cls}">${lab}</span></div>${body}</div>`;
+}
+const LAST = { tab:'' };
+VIEWS.activite = {
+  mount(v){ v.innerHTML = '<div id="ac"></div>'; },
+  update(){
+    const box = $('#ac'); if(!box) return;
+    const prio = o => { const s=effOrder(o); return (o.buyerId===S.uid&&s==='ready')||(o.sellerId===S.uid&&(s==='awaiting'||s==='disputed'))?0:1; };
+    const buys = vals(S.orders).filter(o=>o.buyerId===S.uid).sort((a,b)=>prio(a)-prio(b)||byNew(a,b));
+    const sells = vals(S.orders).filter(o=>o.sellerId===S.uid).sort((a,b)=>prio(a)-prio(b)||byNew(a,b));
+    const recv = vals(S.offers).filter(o=>o.sellerId===S.uid && liveOffer(o)).sort(byNew);
+    const mineO = vals(S.offers).filter(o=>o.bidderId===S.uid && liveOffer(o)).sort(byNew);
+    const past = vals(S.offers).filter(o=>o.bidderId===S.uid && !liveOffer(o) && o.status!=='accepted').sort(byNew).slice(0,4);
+    const books = vals(S.books).filter(b=>b.sellerId===S.uid && bookState(b)==='available').sort(byNew);
+    const sec = (t, arr, fn) => arr.length ? `<section class="sect"><h2>${t}</h2>${arr.map(fn).join('')}</section>` : '';
+    const html = sec('Mes achats', buys, o=>orderCardHtml(o,'buyer'))
+      + sec('Mes ventes', sells, o=>orderCardHtml(o,'seller'))
+      + sec('Offres reçues', recv, o=>offerRowHtml(o,'seller'))
+      + sec('Mes offres', mineO, o=>offerRowHtml(o,'bidder'))
+      + sec('Mes livres en vente', books, b=>`<div class="item"><div class="head"><div><h3>${esc(b.title)}</h3><span class="small muted">${ptHtml(b.price)} · ${b.anon?'anonyme':'à ton nom'} · ${b.mode==='drawer'?'tiroir':'point relais'}</span></div><button class="btn sm ghost" data-act="book" data-id="${esc(b.id)}">Voir</button></div></div>`)
+      + (past.length?`<section class="sect"><h2>Offres terminées</h2>${past.map(o=>`<div class="item"><div class="head"><span>${esc(o.title||'Livre')} · ${ptHtml(o.amount)}</span><span class="state">${({rejected:'Refusée',withdrawn:'Retirée',lost:'Livre pris par un autre',declined:'Contre-offre refusée'})[o.status]||o.status}</span></div></div>`).join('')}</section>`:'');
+    box.innerHTML = html || `<div class="empty"><h3>Rien pour l’instant</h3><p class="muted">Tes achats, tes ventes et tes offres apparaîtront ici.</p><div class="row"><button class="btn" data-act="go" data-arg="catalogue">Voir le catalogue</button><button class="btn ghost" data-act="go" data-arg="deposer">Déposer un livre</button></div></div>`;
+  }
+};
+
+/* =====================  PORTEFEUILLE  ===================== */
+VIEWS.portefeuille = {
+  mount(v){
+    v.innerHTML = `<div class="wallet">
+      <div class="big"><span class="label">Points disponibles</span><span class="v num" id="w-bal">0</span><span class="small" id="w-sub"></span></div>
+      <div class="stack" style="justify-content:center"><button class="btn block" data-act="topupSheet">Acheter des points</button><button class="btn ghost block" data-act="transferSheet">Transférer à un ami</button></div></div>
+      <section class="sect" id="w-top"></section>
+      <section class="sect"><h2>Historique</h2><div class="hist" id="w-hist"></div></section>
+      <div class="row"><button class="btn ghost sm" data-act="logout">Se déconnecter</button></div>`;
+  },
+  update(){
+    const bal=balance(S.uid), pend=pendingIn(S.uid), lock=lockedFor(S.uid);
+    $('#w-bal').textContent = nf(bal);
+    const parts=[]; if(pend) parts.push(`${nf(pend)} pt en attente de remise du livre`); if(lock) parts.push(`${nf(lock)} pt bloqués dans des offres`);
+    $('#w-sub').textContent = parts.join(' · ') || '100 pt = 50 DH';
+    const tp = vals(S.topups).filter(t=>t.uid===S.uid && t.status==='pending').sort(byNew);
+    $('#w-top').innerHTML = tp.length ? `<h2>Demandes de points</h2>${tp.map(t=>`<div class="item"><div class="head"><div>${ptHtml(t.pts)} <span class="muted small">à régler : ${nf(t.dh)} DH en main propre</span></div><button class="btn sm ghost" data-act="cancelTopup" data-id="${esc(t.id)}">Annuler</button></div><p class="small muted">Tes points arrivent dès que l’administrateur a reçu le paiement.</p></div>`).join('')}` : '';
+    const es = vals(S.ledger).filter(e=>e.uid===S.uid && e.status!=='void').sort(byNew).slice(0,80);
+    $('#w-hist').innerHTML = es.length ? es.map(e=>{
+      const st = entryStatus(e), cls = st==='pending'?'wait':e.amt>=0?'plus':'minus';
+      return `<div class="li"><div style="min-width:0"><div>${esc(e.label||e.kind)}</div><div class="small muted">${fmtDT(e.ts)}${st==='pending'?' · en attente':''}</div></div><span class="amt num ${cls}">${e.amt>0?'+':''}${nf(e.amt)} pt</span></div>`;
+    }).join('') : '<p class="muted">Aucun mouvement pour l’instant.</p>';
+  }
+};
+ACT.topupSheet = () => {
+  const sh = { live:false, label:'Acheter des points', sel:null };
+  sh.html = () => `<h2>Acheter des points</h2><p class="muted">Choisis un pack, puis règle-le en main propre à l’administrateur. Tes points arrivent après validation.</p>
+    <div class="packs">${PACKS.map((p,i)=>`<button class="pack" data-act="pickPack" data-i="${i}" aria-pressed="${sh.sel===i}"><b>${nf(p.pts)} pt</b><span class="muted">${nf(p.dh)} DH</span></button>`).join('')}</div>
+    <button class="btn block" data-act="sendTopup"${sh.sel===null?' disabled':''}>Envoyer la demande</button>`;
+  openSheet(sh);
+};
+ACT.pickPack = el => { S.sheet.sel = Number(el.dataset.i); paintSheet(true); };
+
+/* ---------- transfert à un ami ---------- */
+ACT.transferSheet = () => {
+  const sh = { live:false, label:'Transférer des points', step:'form', q:'', to:null, amt:'' };
+  sh.html = () => {
+    if(sh.step==='confirm'){
+      return `<h2>Confirmer le transfert</h2><div class="note">Tu vas envoyer ${ptHtml(sh.amt)} à <b>${esc(nameOf(sh.to))}</b>${S.profiles[sh.to]&&S.profiles[sh.to].klass?' ('+esc(S.profiles[sh.to].klass)+')':''}. Un transfert ne peut pas être annulé.</div>
+        <div class="row"><button class="btn" data-act="doTransfer">Confirmer</button><button class="btn ghost" data-act="backTransfer">Modifier</button></div>`;
+    }
+    const people = vals(S.profiles).filter(p=>p.id!==S.uid).sort((a,b)=>String(a.name).localeCompare(String(b.name),'fr'));
+    return `<h2>Transférer à un ami</h2><p class="muted">Disponible : ${ptHtml(balance(S.uid))}</p>
+      <div class="stack">
+        <div class="field"><label for="tr-q">Chercher un ami</label><input class="in" id="tr-q" type="search" value="${esc(sh.q)}" autocomplete="off" placeholder="Son prénom"></div>
+        <div class="stack" id="tr-list" style="gap:6px;max-height:210px;overflow:auto" role="radiogroup" aria-label="Ami">${people.length?people.map(p=>`<label class="check item" style="padding:8px 12px;flex-direction:row" data-n="${esc(String(p.name).toLowerCase())}"><input type="radio" name="tr-to" value="${esc(p.id)}"${sh.to===p.id?' checked':''}><span>${esc(p.name)} <span class="muted small">${esc(p.klass||'')}</span></span></label>`).join(''):'<p class="muted small">Aucun autre élève inscrit pour l’instant.</p>'}</div>
+        <div class="field"><label for="tr-amt">Montant en points</label><input class="in mono" id="tr-amt" type="number" inputmode="numeric" min="1" step="1" value="${esc(sh.amt)}"></div>
+        <button class="btn" data-act="reviewTransfer">Continuer</button></div>`;
+  };
+  sh.after = el => { const q=$('#tr-q',el); if(q) filterPeople(el, sh.q); };
+  openSheet(sh);
+};
+function filterPeople(root, q){ const s=(q||'').trim().toLowerCase(); root.querySelectorAll('#tr-list [data-n]').forEach(l=>{ l.hidden = s && !l.dataset.n.includes(s); }); }
+document.addEventListener('input', e=>{
+  if(S.sheet && S.sheet.label==='Transférer des points' && e.target.id==='tr-q'){ S.sheet.q=e.target.value; filterPeople($('#sheet'), e.target.value); }
+});
+
+/* =====================  DÉPÔT D'UN LIVRE  ===================== */
+const DP = { mode:'drawer', spot:'', file:null, prev:null, sig:'' };
+function spotFieldHtml(){
+  const list = (DP.mode==='drawer' ? S.config.drawers : S.config.relays) || [];
+  if(list.length) return `<div class="field"><label for="dp-spot">${DP.mode==='drawer'?'Quel tiroir ?':'Quel point relais ?'}</label><select class="in" id="dp-spot" required><option value="">Choisir…</option>${list.map(x=>`<option${DP.spot===x?' selected':''}>${esc(x)}</option>`).join('')}</select></div>`;
+  return `<div class="field"><label for="dp-spot">${DP.mode==='drawer'?'Numéro du tiroir':'Lieu du point relais'}</label><input class="in" id="dp-spot" required maxlength="80" value="${esc(DP.spot)}" placeholder="${DP.mode==='drawer'?'Ex. Tiroir 3, hall du bloc A':'Ex. Salle 12, classe TC-3, demander Sara'}"></div>`;
+}
+VIEWS.deposer = {
+  mount(v){
+    DP.mode='drawer'; DP.spot=''; DP.file=null; DP.prev=null;
+    v.innerHTML = `<div style="max-width:640px"><h1>Déposer un livre</h1><p class="muted" style="margin:6px 0 20px">Fixe ton prix en points. Quand un élève le prend, les points arrivent sur ton compte après la remise du livre.</p>
+    <form class="stack" data-form="deposit" id="dp-form">
+      <div class="field"><label for="dp-title">Titre du livre</label><input class="in" id="dp-title" required maxlength="90" autocomplete="off"></div>
+      <div class="grid2"><div class="field"><label for="dp-author">Auteur ou éditeur</label><input class="in" id="dp-author" maxlength="70" autocomplete="off"></div>
+        <div class="field"><label for="dp-subject">Matière</label><select class="in" id="dp-subject">${SUBJECTS.map(s=>`<option>${esc(s)}</option>`).join('')}</select></div></div>
+      <div class="grid2"><div class="field"><label for="dp-level">Niveau</label><select class="in" id="dp-level">${LEVELS.map(s=>`<option>${esc(s)}</option>`).join('')}</select></div>
+        <div class="field"><label for="dp-cond">État</label><select class="in" id="dp-cond">${CONDS.map(s=>`<option${s==='Bon état'?' selected':''}>${esc(s)}</option>`).join('')}</select></div></div>
+      <div class="field"><label for="dp-price">Ton prix en points</label><input class="in mono" id="dp-price" type="number" inputmode="numeric" min="1" step="1" required placeholder="150"><span class="small muted">Un prix trop haut et personne ne le prend. Tu peux le baisser en le retirant puis en le redéposant.</span></div>
+      <div class="field" id="dp-photo-wrap" hidden><label for="dp-photo">Photo (facultatif)</label><input id="dp-photo" type="file" accept="image/*"><img id="dp-prev" class="photo-prev" alt="" hidden></div>
+      <div class="field"><span class="label">Remise du livre</span>
+        <div class="seg" role="radiogroup"><label><input type="radio" name="dp-mode" value="drawer" checked>Tiroir à code</label><label><input type="radio" name="dp-mode" value="relay">Point relais</label></div></div>
+      <div id="dp-spotwrap"></div>
+      <div class="field"><label for="dp-note">Précision pour l’acheteur (facultatif)</label><textarea class="in" id="dp-note" maxlength="200" placeholder="Ex. quelques pages surlignées, édition 2022"></textarea></div>
+      <label class="check"><input type="checkbox" id="dp-anon"><span><b>Rester anonyme</b><br><span class="small muted">Les autres élèves voient « Vendeur anonyme ». L’administration connaît ton identité.</span></span></label>
+      <button class="btn" type="submit">Mettre en vente</button>
+    </form></div>`;
+    $('#dp-spotwrap').innerHTML = spotFieldHtml();
+    DP.sig = JSON.stringify([S.config.drawers,S.config.relays]);
+    $('#dp-photo-wrap').hidden = false;
+    v.addEventListener('change', async e=>{
+      if(e.target.name==='dp-mode'){ DP.mode=e.target.value; DP.spot=''; $('#dp-spotwrap').innerHTML=spotFieldHtml(); }
+      else if(e.target.id==='dp-spot'){ DP.spot=e.target.value; }
+      else if(e.target.id==='dp-photo'){
+        const f = e.target.files[0]; DP.file=null; const img=$('#dp-prev');
+        if(!f){ img.hidden=true; return; }
+        try{ DP.file = await shrink(f); if(DP.prev) URL.revokeObjectURL(DP.prev); DP.prev=URL.createObjectURL(DP.file); img.src=DP.prev; img.hidden=false; }catch(err){ toast('Cette image ne peut pas être lue.'); img.hidden=true; }
+      }
+    });
+    v.addEventListener('input', e=>{ if(e.target.id==='dp-spot') DP.spot=e.target.value; });
+  },
+  update(){
+    const sig = JSON.stringify([S.config.drawers,S.config.relays]);
+    if(sig!==DP.sig && $('#dp-spotwrap')){ DP.sig=sig; $('#dp-spotwrap').innerHTML=spotFieldHtml(); }
+  }
+};
+function shrink(file, max=900){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{ const k=Math.min(1,max/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.82); };
+    img.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('img')); };
+    img.src=url;
+  });
+}
+
+
+/* =====================  ADMINISTRATION  ===================== */
+VIEWS.admin = {
+  mount(v){
+    v.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:18px"><h1>Administration</h1><button class="btn ghost" data-act="configSheet">Réglages de l’école</button></div>
+      <section class="sect"><h2>Paiements de points à valider</h2><div id="ad-top" class="stack"></div></section>
+      <section class="sect"><h2>Litiges</h2><div id="ad-disp" class="stack"></div></section>
+      <section class="sect"><h2>Élèves</h2><input class="in" id="ad-q" type="search" placeholder="Chercher un élève" aria-label="Chercher un élève"><div class="scroll" id="ad-users"></div></section>
+      <section class="sect"><h2>Livres en vente</h2><div id="ad-books" class="stack"></div></section>`;
+    v.addEventListener('input', e=>{ if(e.target.id==='ad-q') this.update(); });
+  },
+  update(){
+    if(!$('#ad-top')) return;
+    const tp = vals(S.topups).filter(t=>t.status==='pending').sort(byNew);
+    $('#ad-top').innerHTML = tp.length ? tp.map(t=>`<div class="item"><div class="head"><div><b>${esc(nameOf(t.uid))}</b> <span class="muted small">${esc((S.profiles[t.uid]||{}).klass||'')}</span><br>${ptHtml(t.pts)} <span class="small muted">contre ${nf(t.dh)} DH · ${fmtDT(t.ts)}</span></div>
+      <div class="row"><button class="btn sm" data-act="approveTopup" data-id="${esc(t.id)}">Paiement reçu</button><button class="btn sm ghost" data-act="rejectTopup" data-id="${esc(t.id)}">Refuser</button></div></div></div>`).join('') : '<p class="muted">Aucune demande en cours.</p>';
+    const dp = vals(S.orders).filter(o=>o.status==='disputed').sort(byNew);
+    $('#ad-disp').innerHTML = dp.length ? dp.map(o=>{ const b={title:o.title||'Livre'}; return `<div class="item"><div class="head"><div><h3>${esc(b.title)}</h3><span class="small muted">Acheteur ${esc(nameOf(o.buyerId))} · vendeur ${esc(nameOf(o.sellerId))} · ${ptHtml(o.price)}</span></div><span class="state bad">Introuvable</span></div>
+      <p class="small muted">Lieu : ${esc(o.mode==='drawer'?'tiroir ':'')}${esc(o.spot||'')}</p>
+      <div class="row"><button class="btn sm" data-act="refund" data-id="${esc(o.id)}">Rembourser l’acheteur</button><button class="btn sm ghost" data-act="release" data-id="${esc(o.id)}">Le livre était bien là</button></div></div>`; }).join('') : '<p class="muted">Aucun litige.</p>';
+    const q = ($('#ad-q').value||'').trim().toLowerCase();
+    const us = vals(S.profiles).filter(p=>!q || (p.name+' '+(p.klass||'')).toLowerCase().includes(q)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'fr'));
+    $('#ad-users').innerHTML = us.length ? `<table class="table"><thead><tr><th>Élève</th><th>Classe</th><th>Solde</th><th>En attente</th><th></th></tr></thead><tbody>${us.map(p=>`<tr><td>${esc(p.name)}${p.isAdmin?' <span class="tag me">admin</span>':''}</td><td>${esc(p.klass||'')}</td><td class="mono num">${nf(balance(p.id))}</td><td class="mono num muted">${nf(pendingIn(p.id))}</td><td><div class="row"><button class="btn sm ghost" data-act="grantSheet" data-id="${esc(p.id)}">Ajuster</button>${p.id!==S.uid?`<button class="btn sm ghost" data-act="toggleAdmin" data-id="${esc(p.id)}">${p.isAdmin?'Retirer admin':'Nommer admin'}</button>`:''}</div></td></tr>`).join('')}</tbody></table>` : '<p class="muted">Aucun élève.</p>';
+    const bs = vals(S.books).filter(b=>bookState(b)==='available').sort(byNew);
+    $('#ad-books').innerHTML = bs.length ? bs.map(b=>`<div class="item"><div class="head"><div><h3>${esc(b.title)}</h3><span class="small muted">${esc(nameOf(b.sellerId))}${b.anon?' (anonyme)':''} · ${ptHtml(b.price)}</span></div><button class="btn sm ghost warn" data-act="adminRemoveBook" data-id="${esc(b.id)}">Retirer</button></div></div>`).join('') : '<p class="muted">Aucun livre en vente.</p>';
+  }
+};
+ACT.grantSheet = el => {
+  const id = el.dataset.id;
+  openSheet({ live:false, label:'Ajuster les points', html:()=>`<h2>Ajuster les points</h2><p class="muted">${esc(nameOf(id))} · solde ${ptHtml(balance(id))}</p>
+    <form class="stack" data-form="grant" data-id="${esc(id)}">
+      <div class="field"><label for="gr-amt">Points à ajouter (négatif pour retirer)</label><input class="in mono" id="gr-amt" type="number" step="1" required placeholder="100"></div>
+      <div class="field"><label for="gr-note">Motif</label><input class="in" id="gr-note" maxlength="80" placeholder="Ex. paiement en espèces"></div>
+      <button class="btn" type="submit">Valider</button></form>` });
+};
+ACT.configSheet = () => {
+  const c = S.config || {};
+  openSheet({ live:false, label:'Réglages de l’école', html:()=>`<h2>Réglages de l’école</h2>
+    <form class="stack" data-form="config">
+      <div class="field"><label for="cf-name">Nom de l’école</label><input class="in" id="cf-name" maxlength="60" value="${esc(c.name||'')}"></div>
+      <div class="field"><label for="cf-code">Code d’inscription (facultatif)</label><input class="in" id="cf-code" maxlength="40" value="${esc(c.inviteCode||'')}"><span class="small muted">Distribue-le aux élèves pour n’avoir qu’un compte par élève.</span></div>
+      <div class="field"><label for="cf-drawers">Tiroirs à code (un par ligne)</label><textarea class="in" id="cf-drawers" placeholder="Tiroir 1, hall du bloc A">${esc((c.drawers||[]).join('\n'))}</textarea></div>
+      <div class="field"><label for="cf-relays">Points relais (un par ligne)</label><textarea class="in" id="cf-relays" placeholder="Salle 12, bureau de la vie scolaire">${esc((c.relays||[]).join('\n'))}</textarea></div>
+      <button class="btn" type="submit">Enregistrer</button></form>` });
+};
+
+
+
+/* =====================  CONNEXION SUPABASE  ===================== */
+const CFG = window.TROC_CONFIG || {};
+const isSet = v => v && !/^(https:\/\/)?(VOTRE|YOUR|xxx)/i.test(String(v).trim());
+function cfgProblem(){
+  if(!window.TROC_CONFIG) return 'Le fichier config.js n’a pas été lu. Vérifie qu’il s’appelle exactement config.js (pas config.js.txt), qu’il est dans le même dossier que index.html, et qu’il ne contient pas d’erreur (guillemet ou virgule en trop ou en moins).';
+  const url = String(CFG.url||'').trim(), key = String(CFG.anonKey||'').trim();
+  if(!isSet(url) || !isSet(key)) return 'config.js contient encore les valeurs d’exemple. Remplace l’adresse et la clé par celles de ton projet, puis enregistre.';
+  if(!/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)\/?$/i.test(url)) return 'L’adresse dans config.js ne ressemble pas à https://identifiant.supabase.co. Elle est actuellement : ' + url;
+  if(key.length < 20 || /\s/.test(key)) return 'La clé dans config.js semble incomplète ou contient un espace. Recopie-la en entier, sans retour à la ligne.';
+  if(!window.supabase || !window.supabase.createClient) return 'La bibliothèque de connexion n’a pas pu se charger depuis internet. Vérifie ta connexion, désactive un éventuel bloqueur de publicités, puis recharge la page. Tes réglages config.js sont corrects.';
+  return '';
+}
+S.setupProblem = cfgProblem();
+S.configured = !S.setupProblem;
+if(S.setupProblem) console.warn('Troc Livres :', S.setupProblem);
+
+const ts = v => v ? Date.parse(v) : 0;
+const AUTH_MSG = [
+  [/invalid login credentials/i, 'Email ou mot de passe incorrect.'],
+  [/already registered|already been registered/i, 'Un compte existe déjà avec cet email. Connecte-toi.'],
+  [/email not confirmed/i, 'Confirme d’abord ton email grâce au message reçu.'],
+  [/password should be at least/i, 'Le mot de passe doit avoir au moins 6 caractères.'],
+  [/rate limit|too many/i, 'Trop d’essais. Attends quelques minutes.'],
+  [/valid email|invalid email/i, 'Cet email n’est pas valide.'],
+  [/failed to fetch|network/i, 'Pas de connexion internet.']
+];
+function frMsg(e){ const m = (e && e.message) || ''; for(const [re,t] of AUTH_MSG) if(re.test(m)) return t; return m || 'Une erreur est survenue.'; }
+function errMsg(e){ return frMsg(e); }
+
+async function rpc(fn, args){
+  const { data, error } = await S.sb.rpc(fn, args || {});
+  if(error) throw error;
+  return data;
+}
+async function must(q){ const r = await q; if(r.error) throw r.error; return r.data; }
+
+/* ---------- lecture de toutes les données de l'élève ---------- */
+const mapProfile = r => ({ id:r.id, name:r.name, klass:r.klass||'', isAdmin:!!r.is_admin });
+function photoUrl(path){ return path ? S.sb.storage.from('covers').getPublicUrl(path).data.publicUrl : null; }
+const mapBook = r => ({ id:r.id, title:r.title, author:r.author||'', subject:r.subject||'', level:r.level||'', cond:r.cond||'', price:r.price,
+  anon:!!r.anon, mode:r.mode, note:r.note||'', photo:photoUrl(r.photo_path), status:r.status, orderId:r.order_id, sellerId:r.seller_id, ts:ts(r.created_at), offerCount:r.offer_count||0 });
+const mapOrder = r => ({ id:r.id, bookId:r.book_id, buyerId:r.buyer_id, sellerId:r.seller_id, title:r.title, anon:!!r.anon, price:r.price, mode:r.mode,
+  spot:r.spot, code:r.code, status:r.status, ts:ts(r.created_at), readyAt:ts(r.ready_at), doneAt:ts(r.done_at) });
+const mapOffer = r => ({ id:r.id, bookId:r.book_id, bidderId:r.bidder_id, sellerId:r.seller_id, title:r.title, anon:!!r.anon, amount:r.amount,
+  locked:r.locked, counter:r.counter, status:r.status, ts:ts(r.created_at) });
+const mapLedger = r => ({ id:r.id, uid:r.uid, amt:r.amt, status:r.status, kind:r.kind, ref:r.ref, label:r.label, ts:ts(r.created_at) });
+const mapTopup = r => ({ id:r.id, uid:r.uid, pts:r.pts, dh:r.dh, status:r.status, ts:ts(r.created_at) });
+const byId = (rows, f) => { const m = {}; rows.forEach(r => { const x = f(r); m[x.id] = x; }); return m; };
+
+let reloading = false, again = false, lastSync = 0;
+async function reload(){
+  if(!S.sb || !S.uid) return;
+  if(reloading){ again = true; return; }
+  reloading = true;
+  try{
+    if(Date.now() - lastSync > 60000){ lastSync = Date.now(); try{ await rpc('sync_state'); }catch(e){} }
+    const t = n => S.sb.from(n).select('*');
+    const [pr, ca, od, of, le, tp, sc, sec] = await Promise.all([
+      must(t('profiles')), must(t('catalog')), must(t('orders_v')), must(t('offers_v')),
+      must(t('ledger').order('created_at',{ascending:false}).limit(1500)), must(t('topups')),
+      must(t('school').eq('id',1).maybeSingle()), must(t('school_secret').eq('id',1).maybeSingle())
+    ]);
+    S.profiles = byId(pr, mapProfile); S.books = byId(ca, mapBook); S.orders = byId(od, mapOrder); S.offers = byId(of, mapOffer);
+    S.ledger = byId(le, mapLedger); S.topups = byId(tp, mapTopup);
+    S.config = { name:(sc&&sc.name)||'', requiresCode:!!(sc&&sc.requires_code), drawers:(sc&&sc.drawers)||[], relays:(sc&&sc.relays)||[], inviteCode:(sec&&sec.invite_code)||'' };
+    S.admin = !!(S.profiles[S.uid] && S.profiles[S.uid].isAdmin);
+    S.loaded.all = true; S.loadError = '';
+  }catch(e){
+    console.error(e);
+    if(!S.loaded.all) S.loadError = frMsg(e) || 'Impossible de lire les données.';
+  }
+  reloading = false;
+  schedule();
+  if(again){ again = false; reload(); }
+}
+window.reload = reload;
+
+function resetData(){
+  S.profiles = {}; S.books = {}; S.orders = {}; S.offers = {}; S.ledger = {}; S.topups = {}; S.loaded = {}; S.admin = false; S.loadError = '';
+  S.tab = 'catalogue'; closeSheet(); S.mode = ''; schedule();
+}
+function setSession(sess){
+  const id = (sess && sess.user && sess.user.id) || null;
+  if(id === S.uid) return;
+  S.uid = id;
+  if(!id) resetData(); else { S.loadError=''; setTimeout(reload, 0); }
+  schedule();
+}
+
+/* ---------- connexion ---------- */
+FORM.login = async f => {
+  const email = $('#lg-email').value.trim(), password = $('#lg-pass').value;
+  const { error } = await S.sb.auth.signInWithPassword({ email, password });
+  if(error) toast(frMsg(error));
+};
+ACT.signup = async () => {
+  const email = $('#lg-email').value.trim(), password = $('#lg-pass').value;
+  if(!email || password.length < 6) return toast('Entre ton email et un mot de passe de 6 caractères minimum.');
+  const { data, error } = await S.sb.auth.signUp({ email, password });
+  if(error) return toast(frMsg(error));
+  if(!data.session) toast('Compte créé. Confirme ton email avec le message reçu, puis connecte-toi.');
+};
+ACT.logout = async () => { await S.sb.auth.signOut(); setSession(null); };
+ACT.retryLoad = () => { S.loadError=''; schedule(); reload(); };
+
+async function initApp(){
+  renderAll();
+  if(!S.configured){ S.booted = true; S.mode=''; renderAll(); return; }
+  S.sb = window.supabase.createClient(String(CFG.url).trim().replace(/\/$/,''), String(CFG.anonKey).trim());
+  try{
+    const { data } = await S.sb.auth.getSession();
+    S.booted = true; setSession(data.session);
+  }catch(e){ S.booted = true; }
+  S.sb.auth.onAuthStateChange((ev, sess) => { setSession(sess); });
+  // le nom de l'école est public : on l'affiche dès la page de connexion
+  try{ const r = await S.sb.from('school').select('name,requires_code').eq('id',1).maybeSingle(); if(r.data){ S.config = Object.assign({}, S.config, {name:r.data.name, requiresCode:r.data.requires_code}); } }catch(e){}
+  schedule();
+  setInterval(() => { if(S.uid && document.visibilityState === 'visible') reload(); }, 8000);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') reload(); });
+}
+
+
+/* =====================  ACTIONS (appels sécurisés à la base)  ===================== */
+const lines = s => String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+
+FORM.onboard = async f => {
+  const name=$('#ob-name').value.trim(), klass=$('#ob-klass').value.trim(), code=$('#ob-code')?$('#ob-code').value.trim():'';
+  if(!name||!klass) return toast('Remplis ton nom et ta classe.');
+  await run(()=>rpc('register',{p_name:name,p_klass:klass,p_code:code}), 'Bienvenue ! '+WELCOME+' points t’attendent.');
+};
+
+FORM.deposit = async f => {
+  const title=$('#dp-title').value.trim(), price=parseInt($('#dp-price').value,10), spot=(DP.spot||'').trim();
+  if(!title) return toast('Donne le titre du livre.');
+  if(!(price>=1)) return toast('Fixe un prix d’au moins 1 point.');
+  if(!spot) return toast(DP.mode==='drawer'?'Indique le tiroir.':'Indique le point relais.');
+  const btn=f.querySelector('button[type=submit]'); btn.disabled=true;
+  let photo=null;
+  if(DP.file){
+    const path = S.uid+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+'.jpg';
+    const up = await S.sb.storage.from('covers').upload(path, DP.file, {contentType:'image/jpeg'});
+    if(up.error) toast('La photo n’a pas pu être envoyée, le livre est publié sans.'); else photo = path;
+  }
+  const ok = await run(()=>rpc('publish_book',{p_title:title, p_author:$('#dp-author').value.trim(), p_subject:$('#dp-subject').value,
+    p_level:$('#dp-level').value, p_cond:$('#dp-cond').value, p_price:price, p_anon:$('#dp-anon').checked, p_mode:DP.mode, p_spot:spot,
+    p_note:$('#dp-note').value.trim(), p_photo:photo}), 'Ton livre est en vente.');
+  btn.disabled=false;
+  if(ok) show('catalogue');
+};
+
+/* --- achat, offres --- */
+ACT.buyNow = async el => {
+  if(await run(()=>rpc('buy_now',{p_book:el.dataset.id}),'Livre réservé. Retrouve le lieu de retrait dans Activité.')){ closeSheet(); show('activite'); }
+};
+FORM.offer = async f => {
+  const id=f.dataset.id, amt=parseInt($('#of-amt').value,10);
+  if(!(amt>=1)) return toast('Indique un nombre de points.');
+  if(await run(()=>rpc('make_offer',{p_book:id,p_amount:amt}),'Offre envoyée. Tes points sont bloqués en attendant la réponse.')) openBook(id);
+};
+FORM.counter = async f => {
+  const amt=parseInt($('#co-amt').value,10);
+  if(!(amt>=1)) return toast('Indique un nombre de points.');
+  if(await run(()=>rpc('counter_offer',{p_offer:f.dataset.id,p_amount:amt}),'Contre-offre envoyée.')) closeSheet();
+};
+ACT.acceptOffer = async el => {
+  if(await run(()=>rpc('accept_offer',{p_offer:el.dataset.id}),'Offre acceptée. Dépose le livre pour que l’acheteur le trouve.')){ closeSheet(); show('activite'); }
+};
+ACT.rejectOffer = el => run(()=>rpc('reject_offer',{p_offer:el.dataset.id}),'Offre refusée, les points sont rendus.');
+ACT.withdrawOffer = el => run(()=>rpc('withdraw_offer',{p_offer:el.dataset.id}),'Tes points sont débloqués.');
+ACT.acceptCounter = async el => {
+  if(await run(()=>rpc('accept_counter',{p_offer:el.dataset.id}),'Accord conclu. Retrouve le lieu de retrait dans Activité.')){ closeSheet(); show('activite'); }
+};
+ACT.withdrawBook = async el => { if(await run(()=>rpc('withdraw_book',{p_book:el.dataset.id}),'Livre retiré de la vente.')) closeSheet(); };
+ACT.adminRemoveBook = el => ACT.withdrawBook(el);
+
+/* --- remise du livre --- */
+ACT.deposited = el => run(()=>rpc('mark_deposited',{p_order:el.dataset.id}),'L’acheteur peut maintenant voir où le trouver.');
+ACT.collected = el => run(()=>rpc('confirm_collected',{p_order:el.dataset.id}),'Parfait. Les points sont passés au vendeur.');
+ACT.release = el => run(()=>rpc('release_order',{p_order:el.dataset.id}),'Les points sont versés au vendeur.');
+ACT.missing = el => run(()=>rpc('report_missing',{p_order:el.dataset.id}),'Signalé. Le vendeur ou l’administrateur va te rembourser.');
+ACT.refund = el => run(()=>rpc('refund_order',{p_order:el.dataset.id}),'Acheteur remboursé, le livre est de nouveau en vente.');
+ACT.cancelOrder = el => run(()=>rpc('cancel_order',{p_order:el.dataset.id}),'Tes points te sont rendus.');
+
+/* --- points --- */
+ACT.sendTopup = async () => {
+  const sh=S.sheet, p=sh&&PACKS[sh.sel]; if(!p) return;
+  if(await run(()=>rpc('request_topup',{p_pts:p.pts}),'Demande envoyée. Règle '+p.dh+' DH en main propre pour recevoir tes points.')) closeSheet();
+};
+ACT.cancelTopup = el => run(()=>rpc('cancel_topup',{p_topup:el.dataset.id}),'Demande annulée.');
+ACT.approveTopup = el => run(()=>rpc('approve_topup',{p_topup:el.dataset.id}),'Points versés.');
+ACT.rejectTopup = el => run(()=>rpc('cancel_topup',{p_topup:el.dataset.id}),'Demande refusée.');
+FORM.grant = async f => {
+  const amt=parseInt($('#gr-amt').value,10);
+  if(!amt) return toast('Indique un nombre de points.');
+  if(await run(()=>rpc('grant_points',{p_uid:f.dataset.id,p_amount:amt,p_note:$('#gr-note').value.trim()}),'Solde mis à jour.')) closeSheet();
+};
+FORM.config = async f => {
+  if(await run(()=>rpc('save_school',{p_name:$('#cf-name').value.trim(), p_code:$('#cf-code').value.trim(), p_drawers:lines($('#cf-drawers').value), p_relays:lines($('#cf-relays').value)}),'Réglages enregistrés.')) closeSheet();
+};
+ACT.toggleAdmin = el => {
+  const p=S.profiles[el.dataset.id]; if(!p) return;
+  run(()=>rpc('set_admin',{p_uid:p.id,p_flag:!p.isAdmin}), p.isAdmin?'Droits d’administrateur retirés.':p.name+' est maintenant administrateur.');
+};
+ACT.reviewTransfer = () => {
+  const sh=S.sheet, pick=document.querySelector('input[name="tr-to"]:checked'), amt=parseInt($('#tr-amt').value,10);
+  sh.amt = Number.isFinite(amt)?amt:''; sh.to = pick?pick.value:sh.to;
+  if(!sh.to) return toast('Choisis un ami.');
+  if(!(amt>=1)) return toast('Indique un nombre de points.');
+  if(amt>balance(S.uid)) return toast('Tu n’as pas assez de points.');
+  sh.step='confirm'; paintSheet(true);
+};
+ACT.backTransfer = () => { S.sheet.step='form'; paintSheet(true); };
+ACT.doTransfer = async () => {
+  const sh=S.sheet, to=sh.to, amt=sh.amt, nm=nameOf(to);
+  if(await run(()=>rpc('transfer_points',{p_to:to,p_amount:amt}),'Transfert envoyé à '+nm+'.')) closeSheet();
+};
+
+initApp();
+
+};
+</script>
+<script>
+(function(){
+  var srcs=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'], i=0;
+  function go(){
+    if((window.supabase&&window.supabase.createClient)||i>=srcs.length){ window.__troc(); return; }
+    var s=document.createElement('script'); s.src=srcs[i++]; s.onload=go; s.onerror=go; document.head.appendChild(s);
+  }
+  go();
+})();
+</script>
